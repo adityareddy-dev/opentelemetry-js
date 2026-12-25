@@ -5,7 +5,10 @@
 
 import { InstrumentationAbstract } from '../../instrumentation';
 import type * as types from '../../types';
-import type { InstrumentationConfig } from '../../types';
+import type {
+  InstrumentationConfig,
+  InstrumentationScopeOptions,
+} from '../../types';
 
 /**
  * Base abstract class for instrumenting web plugins
@@ -23,9 +26,10 @@ export abstract class InstrumentationBase<
   constructor(
     instrumentationName: string,
     instrumentationVersion: string,
-    config: ConfigType
+    config: ConfigType,
+    scopeOptions?: InstrumentationScopeOptions
   ) {
-    super(instrumentationName, instrumentationVersion, config);
+    super(instrumentationName, instrumentationVersion, config, scopeOptions);
 
     if (this._config.enabled) {
       this.enable();

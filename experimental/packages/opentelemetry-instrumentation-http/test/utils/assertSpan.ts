@@ -44,6 +44,10 @@ export const assertSpan = (
   assert.strictEqual(span.spanContext().spanId.length, 16);
   assert.strictEqual(span.kind, kind);
   assert.strictEqual(span.name, validations.httpMethod);
+  assert.strictEqual(
+    span.instrumentationScope.schemaUrl,
+    'https://opentelemetry.io/schemas/1.45.0'
+  );
 
   assert.strictEqual(
     span.attributes[ATTR_HTTP_REQUEST_METHOD],

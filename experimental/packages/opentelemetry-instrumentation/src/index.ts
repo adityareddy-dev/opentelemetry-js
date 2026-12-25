@@ -11,6 +11,7 @@ export type {
   InstrumentationConfig,
   InstrumentationModuleDefinition,
   InstrumentationModuleFile,
+  InstrumentationScopeOptions,
   ShimWrapped,
   SpanCustomizationHook,
 } from './types';

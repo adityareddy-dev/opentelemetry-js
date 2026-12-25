@@ -89,6 +89,20 @@ export interface InstrumentationConfig {
 }
 
 /**
+ * Options for the instrumentation scope of the tracer, meter and logger that an
+ * instrumentation gets from its base class.
+ */
+export interface InstrumentationScopeOptions {
+  /**
+   * Schema URL of the semantic conventions version that defines the spans,
+   * metrics and logs of the instrumentation, for example
+   * `https://opentelemetry.io/schemas/1.45.0`. Leave it out if no published
+   * semantic conventions define them.
+   */
+  schemaUrl?: string;
+}
+
+/**
  * This interface defines the params that are be added to the wrapped function
  * using the "shimmer.wrap"
  */

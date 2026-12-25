@@ -69,6 +69,12 @@ import type { Err, Func, Http, HttpRequestArgs, Https } from './internal-types';
 import { DEFAULT_QUERY_STRINGS_TO_REDACT } from './internal-types';
 
 /**
+ * The semantic conventions version that defines the spans and metrics below.
+ * Check them against the new version before changing it.
+ */
+const SCHEMA_URL = 'https://opentelemetry.io/schemas/1.45.0';
+
+/**
  * `node:http` and `node:https` instrumentation for OpenTelemetry
  */
 export class HttpInstrumentation extends InstrumentationBase<HttpInstrumentationConfig> {
@@ -79,7 +85,9 @@ export class HttpInstrumentation extends InstrumentationBase<HttpInstrumentation
   declare private _httpClientDurationHistogram: Histogram;
 
   constructor(config: HttpInstrumentationConfig = {}) {
-    super('@opentelemetry/instrumentation-http', VERSION, config);
+    super('@opentelemetry/instrumentation-http', VERSION, config, {
+      schemaUrl: SCHEMA_URL,
+    });
 
     this._headerCapture = this._createHeaderCapture();
   }

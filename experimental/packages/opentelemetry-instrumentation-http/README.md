@@ -173,6 +173,8 @@ reported with a warning.
 
 ## Semantic Conventions
 
+The spans and metrics follow the HTTP semantic conventions v1.45.0, which have been stable since v1.23.0. Their instrumentation scope has the [schema URL](https://opentelemetry.io/docs/specs/otel/schemas/) `https://opentelemetry.io/schemas/1.45.0`.
+
 **Span attributes:**
 
 v1.23.0 semconv                     | Short Description

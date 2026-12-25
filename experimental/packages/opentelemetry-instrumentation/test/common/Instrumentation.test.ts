@@ -3,11 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { logs, metrics, trace } from '@opentelemetry/api';
 import * as assert from 'assert';
+import * as sinon from 'sinon';
 import type {
   Instrumentation,
   InstrumentationConfig,
   InstrumentationModuleDefinition,
+  InstrumentationScopeOptions,
   SpanCustomizationHook,
 } from '../../src';
 import { InstrumentationBase } from '../../src';
@@ -67,6 +70,91 @@ describe('BaseInstrumentation', function () {
       instrumentation = new TestInstrumentation2();
       assert.strictEqual(enableCalled, true);
       assert.strictEqual(updateMetricInstrumentsCalled, true);
+    });
+  });
+
+  describe('scopeOptions', function () {
+    const options = { schemaUrl: 'https://schemas.test/1.0.0' };
+    const getTracer = sinon.stub();
+    const getMeter = sinon.stub();
+    const getLogger = sinon.stub();
+
+    class ScopeOptionsInstrumentation extends InstrumentationBase {
+      constructor(scopeOptions?: InstrumentationScopeOptions) {
+        super('test', '1.0.0', {}, scopeOptions);
+      }
+      override enable() {}
+      override disable() {}
+      init() {}
+
+      emit() {
+        this.tracer.startSpan('test').end();
+        this.logger.emit({ body: 'test' });
+      }
+    }
+
+    function setGlobalProviders() {
+      trace.setGlobalTracerProvider({ getTracer });
+      metrics.setGlobalMeterProvider({ getMeter });
+      logs.setGlobalLoggerProvider({ getLogger });
+    }
+
+    beforeEach(() => {
+      getTracer.reset();
+      getTracer.returns({ startSpan: () => ({ end() {} }) });
+      getMeter.reset();
+      getLogger.reset();
+      getLogger.returns({ emit() {} });
+    });
+
+    afterEach(() => {
+      trace.disable();
+      metrics.disable();
+      logs.disable();
+    });
+
+    it('should be passed to the global providers', function () {
+      setGlobalProviders();
+      new ScopeOptionsInstrumentation(options);
+
+      for (const getter of [getTracer, getMeter, getLogger]) {
+        sinon.assert.calledOnceWithExactly(getter, 'test', '1.0.0', options);
+      }
+    });
+
+    it('should be passed to a global tracer and logger provider set later', function () {
+      const instrumentation = new ScopeOptionsInstrumentation(options);
+      setGlobalProviders();
+      instrumentation.emit();
+
+      for (const getter of [getTracer, getLogger]) {
+        sinon.assert.calledOnceWithExactly(getter, 'test', '1.0.0', options);
+      }
+    });
+
+    it('should be passed to the providers given to the setters', function () {
+      const instrumentation = new ScopeOptionsInstrumentation(options);
+      instrumentation.setTracerProvider({ getTracer });
+      instrumentation.setMeterProvider({ getMeter });
+      instrumentation.setLoggerProvider({ getLogger });
+
+      for (const getter of [getTracer, getMeter, getLogger]) {
+        sinon.assert.calledOnceWithExactly(getter, 'test', '1.0.0', options);
+      }
+    });
+
+    it('should be undefined by default', function () {
+      setGlobalProviders();
+      const instrumentation = new ScopeOptionsInstrumentation();
+      instrumentation.setTracerProvider({ getTracer });
+      instrumentation.setMeterProvider({ getMeter });
+      instrumentation.setLoggerProvider({ getLogger });
+
+      for (const getter of [getTracer, getMeter, getLogger]) {
+        sinon.assert.calledTwice(getter);
+        assert.strictEqual(getter.firstCall.args[2], undefined);
+        assert.strictEqual(getter.secondCall.args[2], undefined);
+      }
     });
   });
 

@@ -19,6 +19,7 @@ import type {
   InstrumentationModuleDefinition,
   Instrumentation,
   InstrumentationConfig,
+  InstrumentationScopeOptions,
   SpanCustomizationHook,
 } from './types';
 
@@ -36,14 +37,17 @@ export abstract class InstrumentationAbstract<
   protected _diag: DiagLogger;
   public readonly instrumentationName: string;
   public readonly instrumentationVersion: string;
+  private readonly _instrumentationScopeOptions?: InstrumentationScopeOptions;
 
   constructor(
     instrumentationName: string,
     instrumentationVersion: string,
-    config: ConfigType
+    config: ConfigType,
+    scopeOptions?: InstrumentationScopeOptions
   ) {
     this.instrumentationName = instrumentationName;
     this.instrumentationVersion = instrumentationVersion;
+    this._instrumentationScopeOptions = scopeOptions;
 
     this.setConfig(config);
 
@@ -51,9 +55,20 @@ export abstract class InstrumentationAbstract<
       namespace: instrumentationName,
     });
 
-    this._tracer = trace.getTracer(instrumentationName, instrumentationVersion);
-    this._meter = metrics.getMeter(instrumentationName, instrumentationVersion);
-    this._logger = logs.getLogger(instrumentationName, instrumentationVersion);
+    // Not `trace.getTracer()`, because that one doesn't take options.
+    this._tracer = trace
+      .getTracerProvider()
+      .getTracer(instrumentationName, instrumentationVersion, scopeOptions);
+    this._meter = metrics.getMeter(
+      instrumentationName,
+      instrumentationVersion,
+      scopeOptions
+    );
+    this._logger = logs.getLogger(
+      instrumentationName,
+      instrumentationVersion,
+      scopeOptions
+    );
     this._updateMetricInstruments();
   }
 
@@ -78,7 +93,8 @@ export abstract class InstrumentationAbstract<
   public setMeterProvider(meterProvider: MeterProvider): void {
     this._meter = meterProvider.getMeter(
       this.instrumentationName,
-      this.instrumentationVersion
+      this.instrumentationVersion,
+      this._instrumentationScopeOptions
     );
 
     this._updateMetricInstruments();
@@ -96,7 +112,8 @@ export abstract class InstrumentationAbstract<
   public setLoggerProvider(loggerProvider: LoggerProvider): void {
     this._logger = loggerProvider.getLogger(
       this.instrumentationName,
-      this.instrumentationVersion
+      this.instrumentationVersion,
+      this._instrumentationScopeOptions
     );
   }
 
@@ -149,7 +166,8 @@ export abstract class InstrumentationAbstract<
   public setTracerProvider(tracerProvider: TracerProvider): void {
     this._tracer = tracerProvider.getTracer(
       this.instrumentationName,
-      this.instrumentationVersion
+      this.instrumentationVersion,
+      this._instrumentationScopeOptions
     );
   }
 

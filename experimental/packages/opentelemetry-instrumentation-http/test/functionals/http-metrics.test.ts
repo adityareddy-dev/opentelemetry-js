@@ -94,6 +94,10 @@ describe('metrics', () => {
       let resourceMetrics = metricsMemoryExporter.getMetrics();
       let scopeMetrics = resourceMetrics[0].scopeMetrics;
       assert.strictEqual(scopeMetrics.length, 1, 'scopeMetrics count');
+      assert.strictEqual(
+        scopeMetrics[0].scope.schemaUrl,
+        'https://opentelemetry.io/schemas/1.45.0'
+      );
       let metrics = scopeMetrics[0].metrics;
       assert.strictEqual(metrics.length, 2, 'metrics count');
       assert.strictEqual(metrics[0].dataPointType, DataPointType.HISTOGRAM);

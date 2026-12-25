@@ -160,6 +160,20 @@ myInstrumentation.enable();
 // or use Auto Loader
 ```
 
+## Schema URL
+
+If published semantic conventions define the spans, metrics and logs of your instrumentation, pass the [schema URL](https://opentelemetry.io/docs/specs/otel/schemas/) of the version they follow as the fourth constructor argument. The tracer, meter and logger then send it with the instrumentation scope.
+
+```typescript
+export class MyInstrumentation extends InstrumentationBase {
+  constructor(config: InstrumentationConfig = {}) {
+    super('MyInstrumentation', VERSION, config, {
+      schemaUrl: 'https://opentelemetry.io/schemas/1.45.0',
+    });
+  }
+}
+```
+
 ## AutoLoader
 
 ### NODE - Auto Loader

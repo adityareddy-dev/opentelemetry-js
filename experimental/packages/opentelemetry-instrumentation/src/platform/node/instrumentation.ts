@@ -17,6 +17,7 @@ import { Hook as HookImport } from 'import-in-the-middle';
 import type {
   InstrumentationConfig,
   InstrumentationModuleDefinition,
+  InstrumentationScopeOptions,
 } from '../../types';
 import { diag } from '@opentelemetry/api';
 import type { OnRequireFn } from 'require-in-the-middle';
@@ -48,9 +49,10 @@ export abstract class InstrumentationBase<
   constructor(
     instrumentationName: string,
     instrumentationVersion: string,
-    config: ConfigType
+    config: ConfigType,
+    scopeOptions?: InstrumentationScopeOptions
   ) {
-    super(instrumentationName, instrumentationVersion, config);
+    super(instrumentationName, instrumentationVersion, config, scopeOptions);
 
     let modules = this.init();
 

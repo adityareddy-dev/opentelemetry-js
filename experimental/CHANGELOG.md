@@ -12,6 +12,8 @@ For notes on migrating to 3.x see [the 3.x migration guide](../doc/3.x/migration
 ### :rocket: Features
 
 * feat(instrumentation): add `getMapping()`, `getMappingArray()` and `getKeys()` to the `readDeclarativeConfig()` reader, so instrumentations can read mappings and arrays of mappings from declarative config [#7489](https://github.com/open-telemetry/opentelemetry-js/pull/7489) @mwear
+* feat(instrumentation): add an optional fourth argument to the `InstrumentationBase` constructor, `{ schemaUrl }`, that sets the schema URL of the instrumentation's tracer, meter and logger [#0000](https://github.com/open-telemetry/opentelemetry-js/pull/0000) @adityareddy-dev
+* feat(instrumentation-http): set the schema URL `https://opentelemetry.io/schemas/1.45.0` on the instrumentation scope of the spans and metrics [#0000](https://github.com/open-telemetry/opentelemetry-js/pull/0000) @adityareddy-dev
 
 ### :bug: Bug Fixes
 
